@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Variability: Thunderstorms & Cyclones</title>
+    <!-- Tailwind CSS for vivid, responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- MathJax for rendering scientific notations and symbols -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Academic Font & Stormy Vivid Background */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #020617 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* 3D Flip Card Mechanics */
+        .scene {
+            perspective: 1200px;
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+        }
+        .card-container {
+            width: 100%;
+            height: 500px; /* Slightly taller for breathing room */
+            position: relative;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .card-container.is-flipped {
+            transform: rotateY(180deg);
+        }
+        
+        /* Card Faces */
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 1.25rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            padding: 2.5rem;
+            border: 3px solid #38bdf8; /* Vivid Sky Blue */
+        }
+        .card-front {
+            background: linear-gradient(to bottom right, #ffffff, #f1f5f9);
+            color: #0f172a;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(to bottom right, #f8fafc, #e2e8f0);
+            color: #0f172a;
+            border-color: #facc15; /* Warning Yellow for answers */
+            overflow-y: auto;
+        }
+
+        /* PERFECT CENTERING WRAPPER */
+        /* This ensures the question and answer are exactly aligned vertically */
+        .card-content-wrapper {
+            margin: auto 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* Custom Scrollbar for longer text/tables */
+        .card-back::-webkit-scrollbar { width: 8px; }
+        .card-back::-webkit-scrollbar-track { background: transparent; border-radius: 8px; }
+        .card-back::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+        .card-back:hover::-webkit-scrollbar-thumb { background: #38bdf8; }
+
+        /* Typography Accents */
+        .text-accent { color: #38bdf8; }
+        .text-highlight { color: #d97706; font-weight: bold; }
+
+        /* Tables for grading rubrics and data */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+            font-size: 1.1rem;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        th, td { border: 1px solid #cbd5e1; padding: 0.75rem; text-align: left; }
+        th { background-color: #0284c7; color: white; font-weight: bold; }
+        tr:nth-child(even) { background-color: #f8fafc; }
+
+        /* SVG Graphic Containers */
+        .visual-container {
+            width: 100%;
+            max-width: 450px;
+            margin: 1.5rem auto 0 auto;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex flex-col items-center">
+
+    <!-- Header Dashboard -->
+    <header class="w-full max-w-5xl flex flex-col md:flex-row justify-between items-center mb-8 bg-slate-900 bg-opacity-90 p-6 rounded-2xl shadow-2xl border border-slate-700">
+        <div class="mb-4 md:mb-0 text-center md:text-left">
+            <h1 class="text-3xl md:text-4xl font-bold text-accent mb-2"><i class="fa-solid fa-cloud-bolt mr-3"></i>Atmosphere: Weather Variability</h1>
+            <p class="text-xl text-slate-300">Grade 7-9 Science (Bilingual Program)</p>
+        </div>
+        <div class="flex gap-6 items-center">
+            <div class="text-center bg-slate-800 p-3 rounded-lg border border-slate-600">
+                <p class="text-sm text-slate-400 font-sans uppercase tracking-wider">Prep Time</p>
+                <p id="global-timer" class="text-3xl font-bold text-red-400">15:00</p>
+            </div>
+            <div class="text-center bg-slate-800 p-3 rounded-lg border border-slate-600 min-w-[100px]">
+                <p class="text-sm text-slate-400 font-sans uppercase tracking-wider">Card</p>
+                <p class="text-3xl font-bold text-white"><span id="current-card-num">1</span> <span class="text-lg text-slate-500">/ 30</span></p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Flashcard Area -->
+    <main id="flashcard-section" class="w-full max-w-5xl flex flex-col items-center">
+        
+        <!-- Individual Card Timer -->
+        <div class="mb-4 text-slate-300 text-xl font-sans bg-slate-800 px-4 py-2 rounded-full border border-slate-600 shadow-md">
+            <i class="fa-regular fa-clock text-accent mr-2"></i> Time on card: <span id="card-timer" class="font-bold text-white tracking-widest">0s</span>
+        </div>
+
+        <div class="scene">
+            <div id="card" class="card-container" onclick="flipCard()">
+                <!-- Front of Card -->
+                <div class="card-face card-front relative">
+                    <div class="absolute top-5 left-6 bg-slate-200 px-3 py-1 rounded-full border border-slate-300">
+                        <span class="text-sm font-bold text-slate-600 font-sans uppercase tracking-widest" id="card-category-front">Category</span>
+                    </div>
+                    
+                    <!-- Perfectly Centered Wrapper -->
+                    <div class="card-content-wrapper">
+                        <i class="fa-solid fa-question-circle text-5xl text-slate-300 mb-6 drop-shadow-sm"></i>
+                        <h2 id="question-text" class="text-3xl md:text-4xl font-bold text-center leading-relaxed m-0">Question goes here?</h2>
+                    </div>
+
+                    <p class="absolute bottom-6 left-0 right-0 text-center text-slate-500 animate-pulse text-lg font-sans font-semibold">
+                        <i class="fa-solid fa-hand-pointer mr-2"></i>Click to reveal answer
+                    </p>
+                </div>
+                
+                <!-- Back of Card -->
+                <div class="card-face card-back relative">
+                    <div class="absolute top-5 left-6 bg-yellow-100 px-3 py-1 rounded-full border border-yellow-300 z-10">
+                        <span class="text-sm font-bold text-yellow-700 font-sans uppercase tracking-widest" id="card-category-back">Category</span>
+                    </div>
+                    
+                    <!-- Perfectly Centered Wrapper (matches front structure) -->
+                    <div class="card-content-wrapper py-10">
+                        <i class="fa-solid fa-lightbulb text-5xl text-yellow-500 mb-6 drop-shadow-sm"></i>
+                        <div id="answer-text" class="text-2xl text-center w-full m-0">
+                            Answer goes here.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Magoosh-Style Grading Controls (Hidden until flipped) -->
+        <div id="controls" class="mt-8 flex gap-4 md:gap-8 opacity-0 pointer-events-none transition-all duration-300 transform translate-y-4 font-sans">
+            <button onclick="gradeCard('Incorrect')" class="px-6 md:px-8 py-3 bg-red-600 hover:bg-red-500 text-white text-xl font-bold rounded-xl shadow-[0_4px_0_rgb(153,27,27)] hover:shadow-[0_2px_0_rgb(153,27,27)] hover:translate-y-[2px] transition-all">
+                <i class="fa-solid fa-xmark mr-2"></i> Incorrect
+            </button>
+            <button onclick="gradeCard('Not Sure')" class="px-6 md:px-8 py-3 bg-yellow-500 hover:bg-yellow-400 text-slate-900 text-xl font-bold rounded-xl shadow-[0_4px_0_rgb(161,98,7)] hover:shadow-[0_2px_0_rgb(161,98,7)] hover:translate-y-[2px] transition-all">
+                <i class="fa-solid fa-minus mr-2"></i> Not Sure
+            </button>
+            <button onclick="gradeCard('Got It')" class="px-6 md:px-8 py-3 bg-green-600 hover:bg-green-500 text-white text-xl font-bold rounded-xl shadow-[0_4px_0_rgb(22,101,52)] hover:shadow-[0_2px_0_rgb(22,101,52)] hover:translate-y-[2px] transition-all">
+                <i class="fa-solid fa-check mr-2"></i> Got It
+            </button>
+        </div>
+    </main>
+
+    <!-- Grading Report Section -->
+    <section id="results-section" class="w-full max-w-5xl hidden bg-slate-900 bg-opacity-95 p-8 md:p-12 rounded-2xl shadow-2xl border border-slate-600 text-center font-sans">
+        <h2 class="text-4xl md:text-5xl font-bold text-accent mb-8 font-serif">
+            <i class="fa-solid fa-chart-line mr-4"></i>Practice Performance Report
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <div class="bg-slate-800 p-8 rounded-2xl border-t-4 border-green-500 shadow-lg">
+                <h3 class="text-2xl font-bold text-slate-300 uppercase tracking-wider">Got It</h3>
+                <p id="score-gotit" class="text-6xl font-black mt-4 text-green-400 drop-shadow-[0_0_10px_rgba(74,222,128,0.5)]">0</p>
+            </div>
+            <div class="bg-slate-800 p-8 rounded-2xl border-t-4 border-yellow-500 shadow-lg">
+                <h3 class="text-2xl font-bold text-slate-300 uppercase tracking-wider">Not Sure</h3>
+                <p id="score-notsure" class="text-6xl font-black mt-4 text-yellow-400 drop-shadow-[0_0_10px_rgba(250,204,21,0.5)]">0</p>
+            </div>
+            <div class="bg-slate-800 p-8 rounded-2xl border-t-4 border-red-500 shadow-lg">
+                <h3 class="text-2xl font-bold text-slate-300 uppercase tracking-wider">Incorrect</h3>
+                <p id="score-incorrect" class="text-6xl font-black mt-4 text-red-400 drop-shadow-[0_0_10px_rgba(248,113,113,0.5)]">0</p>
+            </div>
+        </div>
+
+        <div class="text-left bg-slate-800 p-8 rounded-2xl mb-10 border border-slate-700 shadow-inner">
+            <h3 class="text-3xl font-bold text-white mb-6 border-b border-slate-600 pb-3 font-serif">Concepts to Review:</h3>
+            <ul id="review-list" class="list-none text-lg text-slate-300 space-y-4 font-serif">
+                <!-- Appended dynamically -->
+            </ul>
+        </div>
+
+        <button onclick="location.reload()" class="px-10 py-4 bg-accent hover:bg-sky-400 text-slate-900 text-2xl font-bold rounded-xl shadow-lg transition transform hover:scale-105">
+            <i class="fa-solid fa-rotate-right mr-3"></i> Start New Session
+        </button>
+    </section>
+
+    <script>
+        // --- 30 FLIPPED FLASHCARDS DATASET ---
+        const cardsData = [
+            // General Meteorology
+            { cat: "Intro to Weather", q: "What professional uses technology to predict the weather and help people prepare for atmospheric changes?", a: "A <span class='text-highlight'>Meteorologist</span>." },
+            
+            // Thunderstorms
+            { cat: "Thunderstorms", q: "What three main weather conditions characterize a thunderstorm?", a: "Heavy rain, lightning, and thunder." },
+            { cat: "Thunderstorms", q: "Thunderstorms form when moisture is present and _____ rises into the atmosphere.", a: "Unstable, warm air." },
+            { cat: "Thunderstorms", q: "What are the three stages of a thunderstorm's life cycle?", a: "1. <strong>Cumulus Stage</strong><br>2. <strong>Mature Stage</strong><br>3. <strong>Dissipating Stage</strong>" },
+            { cat: "Thunderstorms", q: "During which stage of a thunderstorm do heavy rain, lightning, and thunder occur?", a: "The <span class='text-highlight'>Mature Stage</span>." },
+            { cat: "Thunderstorms", q: "What indicates that a thunderstorm has reached the dissipating stage?", a: "The rain begins to get lighter and the storm starts to weaken as the warm air supply is cut off." },
+            { cat: "Thunderstorms", q: "Define 'Lightning'.", a: "A sudden electrical discharge caused by an imbalance in electrical charges within clouds or between clouds and the ground." },
+            { cat: "Thunderstorms", q: "What physical process causes the sound of thunder?", a: "The sudden <span class='text-highlight'>expansion of air</span> that has been rapidly heated by a lightning strike." },
+            { cat: "Thunderstorms", q: "Why do we see lightning before we hear thunder, even though they occur at exactly the same time?", a: "Because <span class='text-highlight'>light travels much faster than sound</span> in the air." },
+            { cat: "Thunderstorms", q: "In Thailand, during which months are thunderstorms, heavy rain, and floods most common?", a: "From <strong>March to May</strong>." },
+            { cat: "Thunderstorms", q: "What is a key safety rule if you are caught outside in a thunderstorm with absolutely no shelter?", a: "Crouch low and touch your heels together to minimize the impact of ground currents from a lightning strike." },
+            { cat: "Thunderstorms", q: "During a storm, why should you turn off and unplug electrical appliances?", a: "To prevent damage from power surges caused by lightning strikes." },
+
+            // Tropical Cyclones
+            { cat: "Tropical Cyclones", q: "What is a Tropical Cyclone?", a: "A strong, rotating storm system that forms over warm tropical oceans." },
+            { cat: "Tropical Cyclones", q: "What is the primary source of energy that triggers the formation of a tropical cyclone?", a: "Heat from warm ocean water (Surface temperature must be <span class='text-highlight'>$> 26 ^{\\circ}\\text{C}$</span>)." },
+            { cat: "Tropical Cyclones", q: "What mechanism causes a tropical cyclone to spin?", a: "The rotation of the Earth." },
+            { cat: "Tropical Cyclones", q: "Identify the three main structural parts of a tropical cyclone.", a: "1. The Eye<br>2. The Eye Wall<br>3. Rain Bands<br><br><div class='visual-container'><svg viewBox='0 0 400 200' class='w-full'><circle cx='200' cy='100' r='15' fill='#e2e8f0' stroke='#94a3b8' stroke-width='2'/><circle cx='200' cy='100' r='35' fill='none' stroke='#3b82f6' stroke-width='15' opacity='0.8'/><path d='M 200 100 m -60,0 a 60,60 0 1,0 120,0 a 60,60 0 1,0 -120,0' fill='none' stroke='#0284c7' stroke-width='10' stroke-dasharray='30 15' opacity='0.6'/><path d='M 200 100 m -85,0 a 85,85 0 1,0 170,0 a 85,85 0 1,0 -170,0' fill='none' stroke='#0369a1' stroke-width='8' stroke-dasharray='40 20' opacity='0.4'/><text x='200' y='104' font-size='10' font-family='sans-serif' text-anchor='middle' fill='#333'>EYE</text><text x='200' y='55' font-size='12' font-family='sans-serif' text-anchor='middle' fill='#1e3a8a' font-weight='bold'>EYE WALL</text><text x='80' y='104' font-size='12' font-family='sans-serif' text-anchor='middle' fill='#1e3a8a'>RAIN BANDS</text></svg></div>" },
+            { cat: "Tropical Cyclones", q: "Which part of a tropical cyclone is characterized by calm weather and clear skies?", a: "The <span class='text-highlight'>Eye</span>." },
+            { cat: "Tropical Cyclones", q: "Which part of a tropical cyclone contains the strongest winds and the heaviest precipitation?", a: "The <span class='text-highlight'>Eye Wall</span>." },
+            { cat: "Tropical Cyclones", q: "In the Northern Hemisphere, in which direction do tropical cyclones rotate?", a: "<span class='text-highlight'>Counter-clockwise</span>." },
+            { cat: "Tropical Cyclones", q: "In the Southern Hemisphere, in which direction do tropical cyclones rotate?", a: "<span class='text-highlight'>Clockwise</span>." },
+            
+            // Classification & Data
+            { cat: "Classification", q: "How are tropical cyclones classified into different categories (Depression, Storm, Typhoon)?", a: "They are classified based on their maximum sustained <span class='text-highlight'>wind speed</span>." },
+            { cat: "Classification", q: "Provide the wind speed classifications for Tropical Cyclones.", a: "<table><tr><th>Category</th><th>Wind Speed (km/h)</th><th>Wind Speed (knots)</th></tr><tr><td><strong>Tropical Depression</strong></td><td>$\\le 63 \\text{ km/h}$</td><td>$< 34 \\text{ knots}$</td></tr><tr><td><strong>Tropical Storm</strong></td><td>$63 - 117 \\text{ km/h}$</td><td>$34 - 64 \\text{ knots}$</td></tr><tr><td><strong>Typhoon / Hurricane</strong></td><td>$\\ge 118 \\text{ km/h}$</td><td>$\\ge 65 \\text{ knots}$</td></tr></table>" },
+            { cat: "Classification", q: "What do we call a tropical cyclone that forms in the Northwest Pacific Ocean and South China Sea?", a: "A <span class='text-highlight'>Typhoon</span>." },
+            { cat: "Classification", q: "What do we call a tropical cyclone that forms in the North Atlantic Ocean and Northeast Pacific Ocean?", a: "A <span class='text-highlight'>Hurricane</span>." },
+            { cat: "Classification", q: "What do we call a tropical cyclone that forms in the South Pacific Ocean and Indian Ocean?", a: "A <span class='text-highlight'>Cyclone</span>." },
+            
+            // Comparisons & Safety
+            { cat: "Comparisons & Safety", q: "Compare the duration of a thunderstorm to that of a tropical cyclone.", a: "Thunderstorms last for a very short time (hours), whereas tropical cyclones last much longer (days or weeks)." },
+            { cat: "Comparisons & Safety", q: "How does the size of the area affected by a thunderstorm differ from that of a tropical cyclone?", a: "A thunderstorm covers a small, localized area, while a tropical cyclone causes damage over a very wide geographic area." },
+            { cat: "Comparisons & Safety", q: "What natural hazard often occurs on slopes during a tropical cyclone due to heavy, continuous rain?", a: "<span class='text-highlight'>Landslides</span> (due to saturated soil)." },
+            { cat: "Comparisons & Safety", q: "In Thailand, typhoons from the South China Sea most commonly affect the country between which months?", a: "Between <strong>July and September</strong>." },
+            { cat: "Comparisons & Safety", q: "What essential items should be in a family's emergency kit before a storm hits?", a: "A flashlight, clean water, non-perishable food, and a battery-powered radio." }
+        ];
+
+        // --- STATE VARIABLES ---
+        let currentIndex = 0;
+        let isFlipped = false;
+        let globalTimeLeft = 15 * 60; // 15 mins in seconds
+        let globalTimerInterval;
+        let cardTimeSeconds = 0;
+        let cardTimerInterval;
+        
+        let results = {
+            "Got It": [],
+            "Not Sure": [],
+            "Incorrect": []
+        };
+
+        // --- DOM ELEMENT REFERENCES ---
+        const elCard = document.getElementById('card');
+        const elQuestion = document.getElementById('question-text');
+        const elAnswer = document.getElementById('answer-text');
+        const elCatFront = document.getElementById('card-category-front');
+        const elCatBack = document.getElementById('card-category-back');
+        const elCurrentNum = document.getElementById('current-card-num');
+        const elControls = document.getElementById('controls');
+        const elCardTimer = document.getElementById('card-timer');
+        const elGlobalTimer = document.getElementById('global-timer');
+
+        // --- CORE LOGIC ---
+        function initApp() {
+            // Shuffle dataset (Optional: un-comment to randomize order)
+            // cardsData.sort(() => Math.random() - 0.5); 
+            
+            startGlobalTimer();
+            loadCard(currentIndex);
+        }
+
+        function loadCard(index) {
+            isFlipped = false;
+            elCard.classList.remove('is-flipped');
+            
+            // Hide controls with Tailwind translation/opacity classes
+            elControls.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+            elControls.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            
+            // Reset Scroll position for the back of the card so it always starts at the top
+            document.querySelector('.card-back').scrollTop = 0;
+            
+            const cardData = cardsData[index];
+            elCatFront.innerText = cardData.cat;
+            elCatBack.innerText = cardData.cat;
+            elQuestion.innerHTML = cardData.q;
+            elAnswer.innerHTML = cardData.a;
+            elCurrentNum.innerText = index + 1;
+
+            // Render Scientific Notation via MathJax
+            if (window.MathJax) {
+                MathJax.typesetPromise([elQuestion, elAnswer]).catch((err) => console.log(err.message));
+            }
+
+            resetCardTimer();
+        }
+
+        // --- INTERACTIONS ---
+        function flipCard() {
+            if (!isFlipped) {
+                elCard.classList.add('is-flipped');
+                isFlipped = true;
+                
+                // Show grading controls smoothly
+                setTimeout(() => {
+                    elControls.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+                    elControls.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+                }, 350); 
+            }
+        }
+
+        function gradeCard(score) {
+            // Stop card timer immediately
+            clearInterval(cardTimerInterval);
+            
+            // Record performance
+            results[score].push({
+                q: cardsData[currentIndex].q,
+                time: cardTimeSeconds
+            });
+
+            // Progress to next or finish
+            currentIndex++;
+            if (currentIndex < cardsData.length) {
+                loadCard(currentIndex);
+            } else {
+                finishSession();
+            }
+        }
+
+        // --- TIMERS ---
+        function startGlobalTimer() {
+            globalTimerInterval = setInterval(() => {
+                globalTimeLeft--;
+                
+                let m = Math.floor(globalTimeLeft / 60);
+                let s = globalTimeLeft % 60;
+                elGlobalTimer.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+
+                // Critical warning color at 2 minutes
+                if (globalTimeLeft <= 120) {
+                    elGlobalTimer.classList.remove('text-red-400');
+                    elGlobalTimer.classList.add('text-red-600', 'animate-pulse');
+                }
+
+                if (globalTimeLeft <= 0) {
+                    clearInterval(globalTimerInterval);
+                    finishSession(true);
+                }
+            }, 1000);
+        }
+
+        function resetCardTimer() {
+            clearInterval(cardTimerInterval);
+            cardTimeSeconds = 0;
+            elCardTimer.innerText = "0s";
+            
+            cardTimerInterval = setInterval(() => {
+                cardTimeSeconds++;
+                elCardTimer.innerText = cardTimeSeconds + "s";
+            }, 1000);
+        }
+
+        // --- FINISH SESSION REPORT ---
+        function finishSession(timeUp = false) {
+            clearInterval(globalTimerInterval);
+            clearInterval(cardTimerInterval);
+
+            // Toggle Visibility
+            document.getElementById('flashcard-section').classList.add('hidden');
+            document.getElementById('results-section').classList.remove('hidden');
+
+            if (timeUp) {
+                alert("Prep time is up! Let's analyze your performance.");
+            }
+
+            // Populate Score Dashboard
+            document.getElementById('score-gotit').innerText = results["Got It"].length;
+            document.getElementById('score-notsure').innerText = results["Not Sure"].length;
+            document.getElementById('score-incorrect').innerText = results["Incorrect"].length;
+
+            // Populate Missed Concept Review List
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = "";
+            
+            // Merge elements that need review
+            const needsReview = [...results["Incorrect"], ...results["Not Sure"]];
+            
+            if (needsReview.length === 0) {
+                reviewList.innerHTML = "<li class='text-green-400 font-bold'><i class='fa-solid fa-star mr-2 text-yellow-400'></i>Perfect score! You're a true Meteorologist!</li>";
+            } else {
+                needsReview.forEach(item => {
+                    let li = document.createElement('li');
+                    li.className = "flex items-start gap-4 p-4 bg-slate-700 rounded-lg";
+                    // Using tailwind logic to create a clean list UI
+                    li.innerHTML = `
+                        <div class="bg-slate-800 text-accent font-sans px-3 py-1 rounded border border-slate-600 font-bold whitespace-nowrap text-sm mt-1">
+                            <i class="fa-regular fa-clock mr-1"></i> ${item.time}s
+                        </div>
+                        <div class="leading-relaxed">${item.q}</div>
+                    `;
+                    reviewList.appendChild(li);
+                });
+            }
+            
+            // Re-render MathJax in the review list just in case formulas were missed
+            if (window.MathJax) {
+                MathJax.typesetPromise([reviewList]);
+            }
+        }
+
+        // Boot Application
+        window.onload = initApp;
+
+    </script>
+</body>
+</html>
